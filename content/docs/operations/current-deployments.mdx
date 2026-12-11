@@ -74,12 +74,13 @@ Registration does not guarantee that a strategy is healthy, funded, or executing
 
 | Pool | Fee tier | Registered strategy | Deposit / withdrawal weight |
 | --- | --- | --- | --- |
-| USDC/WETH | 0.30% | `0xfbcC73fA67F50D38FB318991C6CAbD5A6f64014A` | 40 → **47** / 47 |
-| USDC/WETH | 0.01% | `0x63B68CC99991429CA8a808125e446990Ae7fe669` | 15 → **removed** |
-| WETH/USDT | 0.30% | `0xE80bfd65A55855ead8Cb5f7040031426CB718Cc5` | 45 → **53** / 53 |
+| USDC/WETH | 0.30% | `0xfbcC73fA67F50D38FB318991C6CAbD5A6f64014A` | 40 / 40 |
+| USDC/WETH | 0.01% | `0x63B68CC99991429CA8a808125e446990Ae7fe669` | 15 / 15 |
+| WETH/USDT | 0.30% | `0xE80bfd65A55855ead8Cb5f7040031426CB718Cc5` | 45 / 45 |
 
 Weights were read from `StrategyManager.depositWeight()` and `withdrawalWeight()` and sum to 100.
-The right-hand values are the December 11 set; the left-hand values are the November 24 snapshot.
+These are the November 24 values; the current set is two strategies at **47 / 53**, see
+[Strategy change: December 11](#strategy-change-december-11-2026).
 
 ## Role holders
 
