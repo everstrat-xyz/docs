@@ -36,7 +36,7 @@ test("the role snapshot retains both verified Converter role assignments", () =>
   const snapshot = read("operations/current-deployments.mdx");
   assert.match(
     snapshot,
-    /\| `CONVERTER_CALLER_ROLE` \| Three registered v2 strategies \[listed above\]\(#registered-strategies\) \|/,
+    /\| `CONVERTER_CALLER_ROLE` \| The registered v2 strategies \[listed above\]\(#registered-strategies\) — two since 022 \|/,
   );
   assert.match(
     snapshot,
