@@ -66,17 +66,20 @@ immediate exit is available. This snapshot does not establish historical exit co
 ## Registered strategies
 
 `StrategyManager.strategies()` returned these three v2 strategy addresses, registered by 019.
-The v1 strategies were drained and removed by 020, and the UNI/WETH v2 strategy by 021;
-see [Strategy migration](#strategy-migration).
+The v1 strategies were drained and removed by 020, the UNI/WETH v2 strategy by 021, and the
+USDC/WETH 0.01% strategy by 022 on **December 11, 2026** — since then the registered set is two
+strategies, see [Strategy change: December 11](#strategy-change-december-11-2026).
+See also [Strategy migration](#strategy-migration).
 Registration does not guarantee that a strategy is healthy, funded, or executing at every moment.
 
 | Pool | Fee tier | Registered strategy | Deposit / withdrawal weight |
 | --- | --- | --- | --- |
-| USDC/WETH | 0.30% | `0xfbcC73fA67F50D38FB318991C6CAbD5A6f64014A` | 40 / 40 |
-| USDC/WETH | 0.01% | `0x63B68CC99991429CA8a808125e446990Ae7fe669` | 15 / 15 |
-| WETH/USDT | 0.30% | `0xE80bfd65A55855ead8Cb5f7040031426CB718Cc5` | 45 / 45 |
+| USDC/WETH | 0.30% | `0xfbcC73fA67F50D38FB318991C6CAbD5A6f64014A` | 40 → **47** / 47 |
+| USDC/WETH | 0.01% | `0x63B68CC99991429CA8a808125e446990Ae7fe669` | 15 → **removed** |
+| WETH/USDT | 0.30% | `0xE80bfd65A55855ead8Cb5f7040031426CB718Cc5` | 45 → **53** / 53 |
 
 Weights were read from `StrategyManager.depositWeight()` and `withdrawalWeight()` and sum to 100.
+The right-hand values are the December 11 set; the left-hand values are the November 24 snapshot.
 
 ## Role holders
 
@@ -86,12 +89,13 @@ Weights were read from `StrategyManager.depositWeight()` and `withdrawalWeight()
 | `SECURITY_ROLE` | `0x7c128C1CF39822B4133F8E067F4bF14999c49846` |
 | `KEEPER_ROLE` | QueueKeeperExecutor and StrategyKeeperExecutor |
 | `MINTER_ROLE` | AMM and StrategyManager |
-| `CONVERTER_CALLER_ROLE` | Three registered v2 strategies [listed above](#registered-strategies) |
+| `CONVERTER_CALLER_ROLE` | The registered v2 strategies [listed above](#registered-strategies) — two since 022 |
 | `CONVERTER_CALLER_MANAGER_ROLE` | [Converter](/reference/contract-addresses#core-contracts-and-keeper-executors) |
 | `DEFAULT_ADMIN_ROLE` | No holders |
 
 The two Converter role assignments were read through Registry's `getRoleMemberCount()`
 and `getRoleMember()` at the snapshot block: three caller holders and one manager holder.
+After 022 removed one strategy, the caller count is two.
 
 Both executors allow the Mimic caller `0x41153f0c36f8Fb5c38396573dDB487AC95a98256`.
 This is an executor caller allowlist. The account itself holds no `KEEPER_ROLE`.
@@ -107,6 +111,7 @@ Allowlisting alone does not prove uninterrupted off-chain task execution.
 | [019: register v2 strategies](https://github.com/everstrat-xyz/governance/tree/047f8e30136d127851a59c41cadf9f38e391a379/019-strategy-manager-register-unicl-v2-strategies) | **Done**, executed | Registered the four v2 strategies |
 | [020: drain and remove v1](https://github.com/everstrat-xyz/governance/tree/047f8e30136d127851a59c41cadf9f38e391a379/020-strategy-manager-drain-remove-unicl-v1-strategies) | All four operations **Done**, executed | Moved the four v1 strategies' funds into Controller and removed them |
 | [021: drain and remove UNI/WETH v2](https://github.com/everstrat-xyz/governance/tree/45b604f38f647e4d019b8cb12f6bc79c19e11130/021-strategy-manager-drain-remove-uni-weth-strategy) | **Done**, executed | Drained the UNI/WETH v2 strategy into Controller, paused it, and force-removed it |
+| [022: drain and remove USDC/WETH 0.01%, reweight](https://github.com/everstrat-xyz/governance/tree/0c951685a7ed566ed3f8ad09739aa205be0e7988/022-strategy-manager-drain-remove-usdc-weth-001) | **Done**, executed | Drained the USDC/WETH 0.01% v2 strategy into Controller, paused and force-removed it, and set both weights to 47 / 53 |
 
 Record 018 executed at block **26,176,319** (**October 12, 12:13:23 UTC**), in
 [this transaction](https://etherscan.io/tx/0xd3e005e636591e9c91c9c237be11d778baa1b31a18ca6b7af4ddb3750a9e2c33).
@@ -131,7 +136,30 @@ and executed as one batch at block **26,290,800** (**October 28, 2026, 11:02:47 
 operation `0xa8bf3f7281633b88cfe2f5c14e59b149afff1820a0b57a657b7935c42a7f9656`.
 The batch withdrew **0.461511 ETH** to Controller, paused the strategy, and called
 `forceRemoveStrategy`, whose `StrategyForceRemoved` event reported a residual NAV of **0**.
-Keeper deposits then route Controller ETH above the reserve to the three remaining strategies by weight.
+Keeper deposits then route Controller ETH above the reserve to the then-remaining strategies by weight.
+
+### Strategy change: December 11, 2026
+
+A later read-only check pinned to block **26,605,134** (**December 11, 2026**) records the 022
+execution, after which the basket is **two strategies**:
+
+| Read | Result at block 26,605,134 |
+| --- | --- |
+| 022 operation `0x7a8f3236a1f877bedfb89c2ca6d198227559a251b2cafa7a30b15f323854e330` | `3` — **Done** |
+| `StrategyManager.strategyCount()` | `2` |
+| `isStrategyRegistered(0x63B68CC99991429CA8a808125e446990Ae7fe669)` | `false` |
+| `paused()` on the removed strategy | `true` |
+| Deposit / withdrawal weights, `0xfbcC73fA…014A` / `0xE80bfd65…Cc5` | `47 / 47` and `53 / 53` |
+| Controller ETH before → after | `0.0924` → `1.175968 ETH` (+`1.0835`) |
+| Removed strategy holdings | `0 ETH`, `0 USDC`, `0.0000000635 WETH` dust |
+
+022 was scheduled at block **26,571,919** (**December 6, 15:01:23 UTC**) and executed at block
+**26,605,134** in
+[this transaction](https://etherscan.io/tx/0x76df89e108ac7d2db7f374d52daabe083c3888cf6e834bb91fca29eb6028e02f).
+An earlier send reverted out of gas in the fifth call (`FailedCall()`) with no state change — the
+batch reverts atomically, so the operation simply stayed `Ready` until the resend.
+The settings, balances, and role holders above remain the November 24 snapshot values except where
+022 changed them; the caller count for `CONVERTER_CALLER_ROLE` is now two.
 
 The linked proposal files describe intended payloads; their older status prose is not
 the authority for this pinned chain state.
@@ -153,6 +181,12 @@ held no `CONVERTER_CALLER_ROLE`, and reported `navInETH() = 0`:
 At the snapshot block the UNI/WETH 0.30% v2 strategy `0xFC888a499c4172e393A258FbC6cAd1475a7e4129`,
 removed by 021, was absent from `StrategyManager.strategies()`, held no `CONVERTER_CALLER_ROLE`,
 reported `paused() = true` and `navInETH() = 0`, and held no ETH, WETH, or UNI.
+
+### Retired USDC/WETH 0.01% v2 strategy
+
+The USDC/WETH 0.01% v2 strategy `0x63B68CC99991429CA8a808125e446990Ae7fe669`, removed by 022 at
+block 26,605,134, is absent from `StrategyManager.strategies()`, holds no `CONVERTER_CALLER_ROLE`,
+reports `paused() = true`, and held `0 ETH`, `0 USDC` and `0.0000000635 WETH` dust afterwards.
 
 ## Migration recheck: October 15, 2026
 
