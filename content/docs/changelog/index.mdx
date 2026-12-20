@@ -7,7 +7,40 @@ description: New features, improvements, and fixes across Everstrat.
 
 <span id="latest-updates" />
 
-All **73 dated updates** across five components, from March 6, 2026 to November 21, 2026. Dates are UTC.
+All **74 dated updates** across five components, from March 6, 2026 to December 11, 2026. Dates are UTC.
+
+<ChangeEntry category="Strategies" status="On-chain">
+
+## 2026-12-11
+
+### USDC/WETH 0.01% strategy removed; basket is now two strategies
+
+Governance 022 drained the USDC/WETH 0.01% v2 strategy into Controller, paused it, and removed it,
+then reweighted the remainder in the same batch. The basket now holds two strategies with deposit
+and withdrawal weights of **47 / 53**: USDC/WETH 0.30% and WETH/USDT 0.30%, the same 40:45 ratio
+renormalized to 100.
+
+- About **1.0835 ETH** returned to Controller; funds stayed inside the protocol and in NAV.
+- The removed strategy held **0 ETH, 0 USDC** and `0.0000000635` WETH dust afterwards, inside
+  `MAX_NAV_RESIDUE`.
+- The 0.01% tier was the narrowest range in the basket and the smallest position (weight 15).
+
+<details className="change-details">
+<summary>Execution evidence</summary>
+
+**Executed on mainnet.** Operation `0x7a8f3236…3854330` was scheduled at block **26,571,919**
+(December 6, 15:01:23 UTC) and executed at block **26,605,134** (**December 11, 2026**) in
+[this transaction](https://etherscan.io/tx/0x76df89e108ac7d2db7f374d52daabe083c3888cf6e834bb91fca29eb6028e02f):
+`withdrawFromStrategy` twice, `pause()`, `forceRemoveStrategy`, then `setStrategyWeights([47], [53])`.
+Post-state: `getOperationState` 3 (`Done`), `strategyCount` 2, `isStrategyRegistered` false, weights
+47 / 53. An earlier send reverted out of gas in the fifth call with no state change; the resend
+landed.
+
+</details>
+
+[View in Strategies](/changelog/strategies#2026-12-11)
+
+</ChangeEntry>
 
 <ChangeEntry category="Contracts" status="Code merged">
 
