@@ -54,6 +54,7 @@ docs/
 │   └── ui/                           # Shared UI helpers
 ├── content/docs/                     # MDX source content
 ├── lib/
+│   ├── collections.ts                # Fumadocs document and metadata collection
 │   ├── config.ts                     # Typed site, route, repo, and SEO config
 │   ├── layout.shared.tsx             # Shared layout options
 │   ├── metadata.ts                   # Metadata and sitemap helpers
@@ -61,7 +62,7 @@ docs/
 │   ├── social-image.tsx              # Shared OG/Twitter image component
 │   └── source.ts                     # Fumadocs content loader and page access helpers
 ├── public/                           # Favicons and app icons
-├── source.config.ts                  # Fumadocs MDX collection config
+├── source.config.ts                  # Global Fumadocs MDX config
 ├── package.json
 └── README.md
 ```
@@ -101,8 +102,8 @@ The Fumadocs loader in `lib/source.ts` builds:
 
 When writing or restructuring docs, the `content/docs` tree is the primary source of truth.
 
-`source.config.ts` enables the Fumadocs `lastModified` plugin, so page-level "last updated"
-timestamps come from Git history instead of filesystem mtimes.
+The collection in `lib/collections.ts` uses `lastModified: true` to read page timestamps
+from Git history. It also keeps processed Markdown available for the export routes.
 
 ## Search API
 
@@ -195,8 +196,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-If you changed `content/docs` structure or `source.config.ts` and need to refresh generated
-Fumadocs source files manually:
+To refresh the combined changelog after editing a category file, run
 
 ```bash
 bun run docs:gen
@@ -225,7 +225,7 @@ Notes:
 - `bun run lint:fix` applies safe Biome fixes
 - `bun run check` combines lint and Next route/TypeScript checks
 - `bun run changelog:gen` combines all dated category entries into the All updates feed; edit the category MDX files rather than `changelog/index.mdx`
-- `bun run docs:gen` refreshes the changelog feed and generated Fumadocs source files under `.source`
+- `bun run docs:gen` refreshes the changelog feed. Fumadocs MDX 16 compiles collections during development and builds.
 - `bun run types:check` regenerates Next route types before running TypeScript
 - `bun run test:markdown` requires a production build, starts a temporary local server, and checks
   Markdown suffix/Accept requests, legacy `/docs/*` paths, discovery endpoints, and every page's
@@ -312,5 +312,4 @@ When reconnecting the existing documentation project:
 The repository migration does not change the Vercel project configuration.
 
 Native Takumi OG rendering stays outside the Turbopack server bundle through
-`serverExternalPackages` in `next.config.mjs`. MDX collection generation remains
-in `postinstall` and `docs:gen`.
+`serverExternalPackages` in `next.config.mjs`. The `postinstall` hook runs `docs:gen` to refresh the changelog.
